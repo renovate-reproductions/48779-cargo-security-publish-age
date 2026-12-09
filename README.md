@@ -15,6 +15,7 @@ Renovate proposes the security update to `smallvec` 1.6.1, but `cargo update --p
 
 ```
 error: failed to select a version for the requirement `smallvec = "^1.6"`
+  version 1.6.1 is too new (published 2161 days ago, minimum age 520 weeks)
 help: to use too-new packages anyways, re-resolve with `CARGO_RESOLVER_INCOMPATIBLE_PUBLISH_AGE=allow`
 ```
 
@@ -22,6 +23,14 @@ The security update shows an artifact error and does not update `Cargo.lock`.
 
 ## Expected behavior (with #48779)
 
-With `toolSettings.minimumReleaseAgeExcludeSecurityUpdates: true`, Renovate passes `--config 'resolver.incompatible-publish-age="allow"'` only to the `cargo update` command of the security update, and `Cargo.lock` gets `smallvec` 1.6.1.
+With `toolSettings.minimumReleaseAgeExcludeSecurityUpdates: true`, Renovate passes `--config 'resolver.incompatible-publish-age="allow"'` only to the `cargo update` command of the security update, and `Cargo.lock` gets `smallvec` 1.6.1:
+
+```
+cargo update --config net.git-fetch-with-cli=true --config 'resolver.incompatible-publish-age="allow"' --manifest-path Cargo.toml --package smallvec@1.6.0 --precise 1.6.1
+    Updating smallvec v1.6.0 -> v1.6.1 (published 2161 days ago, minimum age 520 weeks)
+```
+
+Both results come from `renovate --dry-run=full --binary-source=global` with Rust 1.100.1.
+For the current behavior, the global config sets `toolSettings.minimumReleaseAgeExcludeSecurityUpdates: false`, which overrides the repository config like Renovate without #48779.
 
 Updates which are not security updates still follow `min-publish-age`.
