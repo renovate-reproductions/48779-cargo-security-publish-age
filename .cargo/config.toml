@@ -1,0 +1,3 @@
+[registry]
+# every crate version published in the last 10 years counts as too new
+global-min-publish-age = "520 weeks"
